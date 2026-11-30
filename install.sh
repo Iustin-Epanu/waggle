@@ -18,7 +18,7 @@
 # into place: on Windows a new file is scanned where it will live, and the rename stays on
 # one volume. A failure leaves nothing behind.
 set -eu
-URL="${WAGGLE_RELEASE_URL:-https://github.com/Iustin-Epanu/waggle/releases/download/v0.4.1}"
+URL="${WAGGLE_RELEASE_URL:-https://github.com/Iustin-Epanu/waggle/releases/download/v0.4.2}"
 case "$URL" in __*) echo "waggle: no release address is set. Run with WAGGLE_RELEASE_URL=<url>." >&2; exit 1;; esac
 URL="${URL%/}"
 if [ -n "${WAGGLE_VERSION:-}" ]; then
@@ -119,6 +119,11 @@ until err="$(mv -f "$part" "$target" 2>&1)"; do
 done
 installed=1
 echo "installed waggle $("$target" version) at $target"
+# hook lines an older waggle wrote into a coding agent's files (waggle setup <agent>) are rewritten
+# for this one (SWA-162): a line an older client wrote may not run, and then no hook can say so.
+# The person runs this installer, outside any coding agent: --yes (people-only commands, humanOnly).
+# Agents never set up print nothing; a client without --refresh (WAGGLE_VERSION) is left quiet.
+"$target" --yes setup --refresh </dev/null 2>/dev/null | grep '^waggle setup --refresh' | grep -v ': up to date$\|: nothing to do$' || true
 # --- PATH (WIN-4) ---
 # waggle goes on the PATH of each kind of shell, in the file that shell reads, once:
 #   ~/.profile      sh, dash and ksh login shells, bash login shells without a file of their own, and

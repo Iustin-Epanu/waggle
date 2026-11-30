@@ -40,7 +40,7 @@ $rc = 0
 $dir = $null; $part = $null; $sums = $null; $newHome = $false; $newBin = $false; $installed = $false
 try {
   $url = $env:WAGGLE_RELEASE_URL
-  if (-not $url) { $url = 'https://github.com/Iustin-Epanu/waggle/releases/download/v0.4.1' }
+  if (-not $url) { $url = 'https://github.com/Iustin-Epanu/waggle/releases/download/v0.4.2' }
   if ($url.StartsWith('__')) { throw 'WAGGLE1 no release address is set. Run with WAGGLE_RELEASE_URL=<url>.' }
   $url = $url.Trim().TrimEnd('/')
   if ($env:WAGGLE_VERSION) {
@@ -157,6 +157,14 @@ try {
   $ver = '?'
   try { $ErrorActionPreference = 'Continue'; $ver = ((& $target version 2>$null) | Out-String).Trim() } catch { } finally { $ErrorActionPreference = 'Stop' }
   Write-Host "installed waggle $ver at $target"
+  # hook lines an older waggle wrote into a coding agent's files (waggle setup <agent>) are rewritten
+  # for this one (SWA-162; the 0.4.0-rc.2 Antigravity lines cmd.exe could not run). The person runs
+  # this installer, outside any coding agent: --yes. Agents never set up print nothing.
+  try {
+    $ErrorActionPreference = 'Continue'
+    $lines = @(& $target --yes setup --refresh 2>$null)
+    $lines | Where-Object { "$_" -match '^waggle setup --refresh' -and "$_" -notmatch ': (up to date|nothing to do)$' } | ForEach-Object { Write-Host $_ }
+  } catch { } finally { $ErrorActionPreference = 'Stop' }
 
   # the user Path, read by every new cmd.exe and PowerShell window: the folder once (an entry
   # naming it in another case, with a trailing \ or through %USERPROFILE% counts; extra copies
