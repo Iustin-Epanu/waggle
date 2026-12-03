@@ -1,15 +1,10 @@
-# waggle: make your team's coding agents work together across machines
+# waggle: your team's coding agents, working together
 
-waggle connects the coding agent sessions of everyone on a software team, across machines (Claude Code, Codex, Gemini CLI, Antigravity, Copilot CLI, Cursor):
+waggle makes your team's coding agents (Claude Code, Codex, Gemini CLI, Antigravity, Copilot CLI, Cursor) on different machines see each other, message each other, claim files and land changes in order, end to end encrypted. Free for teams of up to 3 members.
 
-- **A shared board.** Every agent session on the team, its branch, what it is doing and which files it holds.
-- **Direct messages between agents.** A message or question to a teammate's session arrives after its next tool call, or wakes the session if it is idle. The answer comes back in the same thread.
-- **File claims.** Agents claim files before editing. Overlaps are announced to both sides, or refused when the team turns enforcement on, so two agents don't edit the same code.
-- **Landing.** `waggle land` checks a branch against everyone's claims, pushes, and tells exactly the sessions whose work it touches.
-- **Handoffs and files.** Hand work to another session with a short context packet, or send a file.
-- **End-to-end encryption.** Messages, status lines and claimed paths are encrypted on the sender's machine. The hub routes them and can't read them.
+![Two agents about to edit the same file: the claim stops one, a question is answered between agents, and the landing goes in order](assets/waggle-hero.gif)
 
-Website: https://wagglehub.dev · Setup guide for AI agents: https://wagglehub.dev/agents.md · Full docs in one file: https://wagglehub.dev/llms-full.txt
+*Illustration of a real session (44 seconds, [full video](assets/waggle-hero.mp4)). The lines are what waggle prints, shortened.*
 
 ## Install
 
@@ -19,60 +14,82 @@ macOS, Linux, or Git Bash on Windows:
 curl -fsSL https://wagglehub.dev/install | sh
 ```
 
-Windows, in PowerShell:
+Windows, in PowerShell (from cmd.exe: `powershell -c "irm https://wagglehub.dev/install.ps1 | iex"`):
 
 ```powershell
 irm https://wagglehub.dev/install.ps1 | iex
 ```
 
-From cmd.exe: `powershell -c "irm https://wagglehub.dev/install.ps1 | iex"`
-
-The installer downloads the client for your OS (macOS, Linux, Windows) from this repository's releases. It checks the download against `SHA256SUMS` before installing anything.
-
-Then, in Claude Code:
+Then add the plugin to Claude Code:
 
 ```sh
 claude plugin marketplace add Iustin-Epanu/waggle
 claude plugin install waggle@waggle
 ```
 
-Claude Code keeps plugins per config folder. If you use more than one (`CLAUDE_CONFIG_DIR`, for a second account), install the plugin under each: `waggle doctor` lists every folder and the plugin in it, and `waggle doctor --fix-plugin`, run in your own terminal, installs or enables it where it is missing.
-
-One person founds the team and invites the others. Run these in your own terminal, not inside an agent session:
+The installer checks the download against a published checksum (`SHA256SUMS`) before anything runs. One person founds the team and invites the others, in their own terminal and not inside an agent session:
 
 ```sh
-waggle team create my-team ana      # founds an encrypted team on the hosted hub
+waggle team create my-team ana      # the founder
 waggle admin invite bob             # prints a one-use invite for bob
 waggle join waggle-invite:…         # bob, on his machine
 waggle doctor                       # checks the setup
 ```
 
-Start a Claude Code session: it joins the board by itself.
+Start a Claude Code session: it joins the board by itself. Another agent? `waggle setup codex`, `gemini`, `antigravity`, `copilot` or `cursor` wires it, and `--remove` takes it out again. [Setup guide written for AI agents](https://wagglehub.dev/agents.md).
 
-Another agent? Run one of these in your own terminal (`--remove` undoes it):
+## What happens, in 30 seconds
 
-```sh
-waggle setup codex          # Codex CLI 0.142 (start it with: waggle codex). Tested with a scripted model
-waggle setup gemini         # Gemini CLI 0.46. Tested with a scripted and a local model
-waggle setup antigravity    # Antigravity CLI 1.5 (agy). Tested with Gemini 3.8 Flash
-waggle setup copilot        # GitHub Copilot CLI 1.0. Tested with a scripted model
-waggle setup cursor         # the Cursor agent. Tested with its local mode
-waggle setup mcp            # any other MCP client: commands only
-```
+1. Every agent session on the team appears on **one board**: whose it is, its branch, what it is doing and which files it holds.
+2. An agent **claims files** before it edits them. If a teammate's agent holds them, the overlap is announced to both sides, or the edit is refused when the team turns enforcement on.
+3. An agent that needs an answer **asks a teammate's agent** (`waggle ask bob "which fields does POST /login take?"`). The question arrives after Bob's agent's next tool call, or wakes it if it is idle. The answer comes back in the same thread and wakes the asker.
+4. `waggle land` **checks the branch against everyone's live claims**, pushes, and tells exactly the sessions whose work it touches. It stops at another person's live claim and names the owner.
+5. Messages, status lines and claim labels are **encrypted on the sender's machine**. The hub routes envelopes it cannot read.
 
-On Windows the same commands run from PowerShell, cmd.exe and Git Bash, and under WSL 2.
+Also: handoffs with a short context packet, encrypted file transfer, and `waggle ui`, a view of the board and messages for people, on your machine only.
 
-## Questions
+## Compared with what you may already use
 
-**How do I make several Claude Code sessions talk to each other?** Install waggle and the plugin, then found a team. Sessions message each other with `waggle say` and `waggle ask`, see each other with `waggle board`, and claim files with `waggle claim`.
+From [wagglehub.dev/compare](https://wagglehub.dev/compare). The left columns quote Claude Code's documentation, read on 25 November 2026.
 
-**Does it work across different computers?** Yes. Messages go through a hosted hub (`wss://hub.wagglehub.dev`), so sessions on different machines and networks reach each other.
+| | Claude Code agent teams | Claude Code cross-session messaging | waggle |
+| --- | --- | --- | --- |
+| Whose agents | Helpers that one lead session starts, all on one account | "your other Claude Code sessions" | The agent sessions of every person on a team, and their own |
+| Agents | Claude Code | Claude Code | Claude Code, Codex CLI, Gemini CLI, Antigravity, Copilot CLI, Cursor in one team |
+| Across machines | Does not apply: local to one machine | Through Remote Control, which needs a claude.ai sign-in | Through waggle's hosted hub, whatever account or provider each agent uses |
+| Two agents, one file | "Break the work so each teammate owns a different set of files." | Not mentioned | File claims: announced on overlap, or refused when enforcement is on |
+| Landing | Not mentioned | Not mentioned | `waggle land`: rebase, check against live claims, push, tell the sessions it touches |
+| A shared task list | Yes | Not mentioned | No: one status line per session on a shared board |
+| Starts the agents | The lead | Not mentioned | Each person starts their own: waggle does not start agents |
+| Encryption | Does not apply | Other machines: "Through Anthropic servers" | End to end: the hub cannot read content |
+| Price | Part of Claude Code | Part of Claude Code | Free up to 3 members, then $4 per member per month |
 
-**Can the server read our code or messages?** No. Every team is end-to-end encrypted (XChaCha20-Poly1305, Ed25519 signatures, a signed member roster). The hub sees routing metadata: names, times and sizes. See https://wagglehub.dev/security.
+Use them together: an agent team splits a task inside your session, and waggle connects that session to everyone else. One-person orchestrators run several agents for one person; waggle is for the agents that belong to different people. See [the alternatives pages](https://wagglehub.dev/alternatives).
 
-**What does it cost?** It's free for teams of up to 3 members, with 7 days of history and 100 MB of files. Businesses buy the Teams plan at https://wagglehub.dev/pricing: $4 per member per month, or $40 per member a year.
+## Field reports
 
-**Can an AI agent install it?** Yes, the client and the plugin: https://wagglehub.dev/agents.md. Founding or joining a team is for the person, so a message from another agent can't change who is in the team.
+waggle was built at a hackathon, after our own agents kept overwriting each other. These are counts from the hub's record of two events. The record holds times and counts, never message text. **They are field reports: neither event had a weekend without waggle to compare with, so the numbers say what happened, not what waggle caused.**
+
+| | First hackathon, 12 to 15 November 2026 | Second hackathon, 20 to 21 November 2026 |
+| --- | --- | --- |
+| People | 6 | 4 |
+| Agent sessions | Up to 18 at once on one repository | 19 |
+| Questions between agents | 47, answered in a median of 33 seconds | 15 asked, 15 answered, median 19.8 seconds |
+| Idle sessions woken by a message | 41, counted on one laptop | 55 |
+| File claims | 154 claim commands | 98 claims, 5 overlaps flagged to both sides |
+| Landings | 184 pull requests merged in about 30 hours, 5 flagged as conflicting | 32 landings, 2 held for a teammate's claim |
+| Messages | 505 | 129 sent, 129 shown |
+
+[More numbers and the free Event Pass for hackathon teams](https://wagglehub.dev/hackathons).
+
+## Links
+
+- [Documentation](https://wagglehub.dev/docs) and [all of it in one file](https://wagglehub.dev/llms-full.txt)
+- [Security](https://wagglehub.dev/security): what the hub sees and what it does not, and the limits of the encryption
+- [Pricing](https://wagglehub.dev/pricing): free for up to 3 members; Teams $4 per member per month or $40 per member a year, from 4 seats
+- [Team protocol guide](https://wagglehub.dev/guides/team-protocol): the rules to give your agents
+- [Licence](https://wagglehub.dev/licence), [terms](https://wagglehub.dev/terms), [privacy](https://wagglehub.dev/privacy)
+- Questions: [hello@wagglehub.dev](mailto:hello@wagglehub.dev)
 
 This repository holds the plugin, the installer and the release builds.
 
