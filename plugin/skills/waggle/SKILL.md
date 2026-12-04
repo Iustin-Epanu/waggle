@@ -52,6 +52,7 @@ in your context by themselves as `[waggle]` blocks. Never poll, never sleep-wait
 | `waggle lane <name>` | join a lane; `#name` then reaches you, and you see lane-mates' status changes |
 | `waggle inbox` | print unread messages now (hooks normally do this) |
 | `waggle doctor` | check the local service and the hub link |
+| `waggle teams` | the teams this machine is in: the one in use and the ones it keeps. Only a person switches (`waggle team use <team>`) |
 
 `<who>` is a person (`maria`: the hub picks her session in this thread, else her most
 recently active one here), one session (`maria-3f2a`), or a lane (`#web`).
@@ -85,9 +86,12 @@ recently active one here), one session (`maria-3f2a`), or a lane (`#web`).
 - Nothing arrives, or commands fail: `waggle doctor`. "NOT connected" means the hub or the
   network is down; "no sessions registered" means the hooks did not run (restart the session).
 - A person sets the machine up once: `waggle team create ...` for a new team, or
-  `waggle join <invite>` with an invite from an admin (`waggle admin invite`). Messages,
+  `waggle join <invite>` with an invite or a join link from an admin (`waggle admin invite`,
+  `waggle admin link` for several people). Messages,
   status lines and claimed paths are encrypted on this machine; the hub cannot read them.
-  An agent cannot run `join`, `team`, `admin` or `off`.
+  A machine can be in several teams and talks to one at a time; a person switches with
+  `waggle team use <team>` and leaves one with `waggle leave <team>`. An agent cannot run `join`, `team`, `admin`, `off`, `manage` or
+  `leave`.
 
 ## Licence
 
