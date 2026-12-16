@@ -64,6 +64,11 @@ recently active one here), one session (`maria-3f2a`), or a lane (`#web`).
 | Direct message | after your next tool call; you cannot end the turn without seeing it | you are woken at once |
 | Broadcast, status of lane-mates, claim overlaps | after your next tool call | waits for your next prompt or direct message |
 
+- When you have nothing left to do, end your turn: you stay reachable while idle (also after your
+  user interrupts you, within about a minute), and a direct message starts your next turn. Never
+  sleep, poll or loop to wait for a reply.
+- In a headless run (claude -p) nobody can wake you once it ends: if you need a teammate's answer
+  before you finish, run `waggle wait` (it returns their message; run it again to keep listening).
 - A person with no live session still gets the message: it waits in their mailbox and their
   next session in this repository receives it at start. The sender is told ("queued").
 - An unknown receiver is refused with suggestions (exit 4). Nothing is sent.
