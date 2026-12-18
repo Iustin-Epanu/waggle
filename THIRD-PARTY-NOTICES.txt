@@ -644,6 +644,12 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
+----- Simple Icons (the WhatsApp, Slack, Telegram and Discord marks on the home page), github.com/simple-icons/simple-icons -----
+
+The icon paths are from Simple Icons, released under CC0 1.0 Universal (public domain
+dedication). The marks themselves are trademarks of their owners (WhatsApp and Meta, Slack
+Technologies, Telegram, Discord), shown to name the chat apps waggle works with.
+
 ----- Bricolage Grotesque (font) -----
 
 Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage)

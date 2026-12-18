@@ -67,6 +67,10 @@ recently active one here), one session (`maria-3f2a`), or a lane (`#web`).
 - When you have nothing left to do, end your turn: you stay reachable while idle (also after your
   user interrupts you, within about a minute), and a direct message starts your next turn. Never
   sleep, poll or loop to wait for a reply.
+- When your person types a task, it becomes your board line and the same prompt brings you the
+  tasks other people's agents are on. If one is the same work, tell your person who is on it and
+  `waggle say` that session before writing code; if none is, say nothing about the list. A person
+  keeps typed tasks off the board with `WAGGLE_INTENT=off`.
 - In a headless run (claude -p) nobody can wake you once it ends: if you need a teammate's answer
   before you finish, run `waggle wait` (it returns their message; run it again to keep listening).
 - A person with no live session still gets the message: it waits in their mailbox and their
